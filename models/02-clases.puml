@@ -1,0 +1,45 @@
+﻿@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+  FontColor #1B5E20
+}
+hide empty members
+title SIS-0321 - BiblioHoy\nDiagrama de clases - estructura estatica
+
+class Libro {
+  - id : Long
+  - titulo : String
+  - autor : String
+  - isbn : String
+  - minimoDisponible : Integer [0..1]
+}
+
+class Movimiento {
+  - id : Long
+  - tipo : TipoMovimiento
+  - cantidad : Integer
+  - fecha : Date
+}
+
+enum TipoMovimiento {
+  INGRESO
+  SALIDA
+}
+
+Libro "1" *-- "1..*" Movimiento : registra >
+Movimiento ..> TipoMovimiento : <<use>>
+
+note bottom of Libro
+  **RN-01:** La disponibilidad NO es un atributo:
+  se deriva de los movimientos.
+  **RN-05:** minimoDisponible puede ser NULL.
+end note
+
+note bottom of Movimiento
+  **RN-03:** cantidad > 0.
+  fecha no puede ser imposible.
+end note
+@enduml

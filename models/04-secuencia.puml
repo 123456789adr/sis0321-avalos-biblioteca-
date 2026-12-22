@@ -1,0 +1,37 @@
+﻿@startuml
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #37474F
+  LifeLineBorderColor #37474F
+  ParticipantBackgroundColor #E3F2FD
+  ParticipantBorderColor #1565C0
+  ActorBackgroundColor #FFF8E1
+  ActorBorderColor #F57F17
+}
+title SIS-0321 - BiblioHoy\nSecuencia - solicitud y registro de salida/prestamo (RN-02)
+
+actor "Estudiante" as E
+actor "Bibliotecario" as B
+participant "UI" as UI
+participant "ServicioMovimientos" as S
+database "BD PostgreSQL" as BD
+
+E -> B : Solicita prestamo (libro, cantidad)
+B -> UI : Registrar SALIDA (libro, cantidad, fecha)
+UI -> S : POST /movimientos
+S -> BD : BEGIN
+S -> BD : SELECT libro FOR UPDATE
+S -> BD : calcular disponibilidad\n(SUM ingresos - SUM salidas)
+alt disponibilidad >= cantidad
+  S -> BD : INSERT movimiento (SALIDA)
+  S -> BD : COMMIT
+  S --> UI : 201 Created + nueva disponibilidad
+  UI --> B : Confirmacion de registro
+  B --> E : Entrega libro / confirma prestamo
+else disponibilidad < cantidad
+  S -> BD : ROLLBACK
+  S --> UI : 409 problem+json\n"disponibilidad insuficiente"
+  UI --> B : Mensaje de rechazo (sin registro)
+  B --> E : Informa no disponibilidad
+end
+@enduml

@@ -1,0 +1,52 @@
+﻿@startuml
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #F5F5F5
+  BorderColor #455A64
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #F57F17
+}
+title SIS-0321 - BiblioHoy\nActividades - flujo de disponibilidad y reposicion (3 actores)
+
+|Estudiante|
+start
+:Solicita prestamo / consulta\ndisponibilidad de un libro;
+|Bibliotecario|
+:Recibe solicitud y verifica en el sistema;
+|Sistema|
+:Calcular disponibilidad por libro\n(v_disponibilidad, RN-01);
+if (¿Disponibilidad suficiente?) then (si)
+  |Bibliotecario|
+  :Registrar SALIDA / prestamo;
+  |Sistema|
+  :Validar y guardar movimiento (RN-02);
+  |Bibliotecario|
+  :Entregar libro al estudiante;
+  |Estudiante|
+  :Recibe libro;
+else (no)
+  |Bibliotecario|
+  :Informar no disponibilidad;
+  |Estudiante|
+  :Recibe aviso;
+endif
+|Sistema|
+:Generar alertas y brechas\n(v_alertas, RN-04/RN-05);
+|Bibliotecario|
+:Revisar panel ordenado por brecha;
+if (¿Hay libros en alerta?) then (si)
+  |Direccion|
+  :Decide que reponer/adquirir\ny en que cantidad (brecha);
+  |Bibliotecario|
+  :Recibe ejemplares;
+  :Registrar INGRESO;
+  |Sistema|
+  :Recalcular disponibilidad\ny actualizar panel;
+else (no)
+  |Direccion|
+  :Continuar operacion normal\n(sin compra innecesaria);
+endif
+|Sistema|
+:Mostrar resumen del dia\n(alertas, brecha total);
+stop
+@enduml

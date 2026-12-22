@@ -1,0 +1,11 @@
+﻿# syntax=docker/dockerfile:1
+# Optional: Vite build stage (use if you want baked frontend assets in the image)
+FROM node:20-alpine AS assets
+WORKDIR /app
+COPY package.json package-lock.json* ./
+RUN npm ci || npm install
+COPY . .
+RUN npm run build
+
+# (The main PHP image is defined in Dockerfile; to use baked assets,
+# copy from this stage: COPY --from=assets /app/public/build /var/www/html/public/build)

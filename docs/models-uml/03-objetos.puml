@@ -1,0 +1,76 @@
+﻿@startuml
+skinparam shadowing false
+skinparam object {
+  BackgroundColor #FFF8E1
+  BorderColor #F57F17
+  FontColor #5D4037
+}
+title SIS-0321 - BiblioHoy\nDiagrama de objetos - dataset dorado
+
+object "l1 : Libro" as l1 {
+  titulo = "Base de Datos"
+  minimoDisponible = 3
+}
+
+object "m1 : Movimiento" as m1 {
+  tipo = INGRESO
+  cantidad = 5
+  fecha = 2026-12-10
+}
+
+object "m2 : Movimiento" as m2 {
+  tipo = SALIDA
+  cantidad = 3
+  fecha = 2026-12-12
+}
+
+object "l2 : Libro" as l2 {
+  titulo = "Programacion I"
+  minimoDisponible = 2
+}
+
+object "m3 : Movimiento" as m3 {
+  tipo = INGRESO
+  cantidad = 2
+  fecha = 2026-12-10
+}
+
+object "l3 : Libro" as l3 {
+  titulo = "Redes"
+  minimoDisponible = null
+}
+
+object "m4 : Movimiento" as m4 {
+  tipo = INGRESO
+  cantidad = 4
+  fecha = 2026-12-10
+}
+
+l1 -- m1
+l1 -- m2
+l2 -- m3
+l3 -- m4
+
+note bottom of l1
+  disponibilidad = 5 - 3 = 2
+  2 < 3 => ALERTA
+  brecha = 1
+end note
+
+note bottom of l2
+  disponibilidad = 2
+  2 = 2 => SIN alerta (RN-04)
+end note
+
+note bottom of l3
+  disponibilidad = 4
+  minimo NULL => SIN alerta (RN-05)
+end note
+
+legend right
+  **Dataset dorado**
+  Resumen esperado:
+  1 libro en alerta
+  brecha total = 1
+endlegend
+@enduml

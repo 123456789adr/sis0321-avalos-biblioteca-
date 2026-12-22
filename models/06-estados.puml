@@ -1,0 +1,36 @@
+﻿@startuml
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F3E5F5
+  BorderColor #6A1B9A
+  FontColor #4A148C
+}
+title SIS-0321 - BiblioHoy\nEstados - estado de reposicion de un Libro
+
+[*] --> SinUmbral : crear libro
+
+state SinUmbral : minimoDisponible = null (RN-05)
+state EnNivel : disponibilidad >= minimo
+state BajoMinimo : disponibilidad < minimo (RN-04)
+
+SinUmbral --> EnNivel : configurarMinimo [disponibilidad >= minimo]
+SinUmbral --> BajoMinimo : configurarMinimo [disponibilidad < minimo]
+
+EnNivel --> BajoMinimo : salidaRegistrada [disponibilidad < minimo]
+BajoMinimo --> EnNivel : ingresoRegistrado [disponibilidad >= minimo]
+
+EnNivel --> EnNivel : ingresoRegistrado
+EnNivel --> EnNivel : salidaRegistrada [disponibilidad >= minimo]
+BajoMinimo --> BajoMinimo : salidaRegistrada [disponibilidad < minimo]
+BajoMinimo --> BajoMinimo : ingresoRegistrado [disponibilidad < minimo]
+
+note right of EnNivel
+  La igualdad permanece aqui:
+  no genera alerta (RN-04).
+end note
+
+note bottom of SinUmbral
+  Sin umbral no hay alerta
+  aunque la disponibilidad sea baja (RN-05).
+end note
+@enduml

@@ -1,0 +1,34 @@
+﻿@startuml
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #E0F2F1
+  BorderColor #00695C
+  FontColor #004D40
+}
+title SIS-0321 - BiblioHoy\nComponentes - modulos de software
+
+component "SPA (Frontend)\nAngular / React" as UI
+
+component "API BiblioHoy" as API {
+  component "Catalogo y\nDisponibilidad" as CD
+  component "Movimientos" as MV
+  component "Alertas y\nResumen (DSS)" as DS
+}
+
+database "PostgreSQL\nbibliohoy" as BD
+
+interface "REST/JSON" as REST
+API - REST
+
+UI ..> REST : <<use>>
+MV ..> CD : <<use>>
+DS ..> CD : <<use>>
+API --> BD : SQL / vistas\n(v_disponibilidad, v_alertas)
+
+note bottom of DS
+  El DSS consume disponibilidad
+  ya calculada; no recalcula por su cuenta.
+  Una sola fuente de verdad.
+end note
+@enduml

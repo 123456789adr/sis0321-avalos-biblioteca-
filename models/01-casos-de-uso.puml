@@ -1,0 +1,66 @@
+﻿@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+  FontColor #0D47A1
+}
+skinparam actor {
+  BackgroundColor #FFF8E1
+  BorderColor #F57F17
+}
+title SIS-0321 - BiblioHoy\nCasos de uso - disponibilidad y reposicion (3 actores)
+
+actor "Estudiante" as E
+actor "Bibliotecario" as B
+actor "Direccion" as D
+
+rectangle "BiblioHoy" {
+  usecase "Consultar\ndisponibilidad" as CU5
+  usecase "Solicitar prestamo\nde libro" as CU3a
+  usecase "Registrar salida\n/prestamo" as CU3
+  usecase "Validar disponibilidad" as CU4
+  usecase "Registrar ingreso\nde ejemplares" as CU2
+  usecase "Registrar libro" as CU1
+  usecase "Configurar minimo\ndisponible" as CU6
+  usecase "Consultar alertas\nde reposicion" as CU7
+  usecase "Ver panel y\nresumen" as CU8
+}
+
+E --> CU5
+E --> CU3a
+B --> CU1
+B --> CU2
+B --> CU3
+B --> CU5
+B --> CU6
+B --> CU7
+B --> CU8
+D --> CU7
+D --> CU8
+
+CU3a ..> CU3 : <<include>>
+CU3 ..> CU4 : <<include>>
+CU7 ..> CU5 : <<include>>
+CU8 ..> CU7 : <<include>>
+
+note right of E
+  El Estudiante es quien mas
+  interactua con el Bibliotecario:
+  consulta disponibilidad y
+  solicita prestamos.
+end note
+
+note bottom of CU4
+  **RN-02:** rechazo obligatorio si
+  disponibilidad < cantidad.
+  No se registra nada.
+end note
+
+note bottom of CU7
+  **RN-04/RN-05:** alerta solo si
+  minimo != null y disponibilidad < minimo.
+end note
+@enduml
